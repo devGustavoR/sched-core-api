@@ -1,0 +1,65 @@
+generator client {
+  provider        = "prisma-client-js"
+  // previewFeatures = ["multiSchema"]
+}
+
+datasource db {
+  provider = "postgresql"
+  schemas  = ["SchedCore"]
+}
+
+model AGENDAMENTO {
+  ID         Int      @id @default(autoincrement())
+  ID_CLIENTE Int
+  ID_MEDICO  Int
+  HR_INICIO  DateTime @db.Timestamp(6)
+  HR_FINAL   DateTime @db.Timestamp(6)
+  OPCIONAL   String   @db.VarChar(50)
+  CLIENTE    CLIENTE  @relation(fields: [ID_CLIENTE], references: [ID], onUpdate: NoAction, map: "fk_cliente")
+  MEDICO     MEDICO   @relation(fields: [ID_MEDICO], references: [ID], onUpdate: NoAction, map: "fk_medico")
+
+  @@schema("SchedCore")
+}
+
+model BLOQUEIOS {
+  ID        Int      @id @default(autoincrement())
+  ID_MEDICO Int
+  HR_INICIO DateTime @db.Timestamp(6)
+  HR_FINAL  DateTime @db.Timestamp(6)
+  DIA       Int
+  MEDICO    MEDICO   @relation(fields: [ID_MEDICO], references: [ID], onUpdate: NoAction, map: "fk_medico")
+
+  @@schema("SchedCore")
+}
+
+model CLIENTE {
+  ID            Int           @id @default(autoincrement())
+  NOME          String        @db.VarChar(255)
+  EMAIL         String        @db.VarChar(255)
+  PASSWORD_HASH String        @db.VarChar(255)
+  AGENDAMENTO   AGENDAMENTO[]
+
+  @@schema("SchedCore")
+}
+
+model HR_DISPONIVEL {
+  ID          Int      @id @default(autoincrement())
+  ID_MEDICO   Int
+  DIAS        Int
+  HORA_INICIO DateTime @db.Time(6)
+  HORA_FINAL  DateTime @db.Time(6)
+  MEDICO      MEDICO   @relation(fields: [ID_MEDICO], references: [ID], onUpdate: NoAction, map: "fk_medico")
+
+  @@schema("SchedCore")
+}
+
+model MEDICO {
+  ID            Int             @id @default(autoincrement())
+  NOME          String          @db.VarChar(30)
+  ESPECILIDADE  String          @db.VarChar(25)
+  AGENDAMENTO   AGENDAMENTO[]
+  BLOQUEIOS     BLOQUEIOS[]
+  HR_DISPONIVEL HR_DISPONIVEL[]
+
+  @@schema("SchedCore")
+}
